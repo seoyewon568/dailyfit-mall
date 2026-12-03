@@ -76,9 +76,9 @@
   .radio .stock { margin-left: auto; font-size: 13px; color: #E5484D; }
   .radio:disabled { color: #BBB; }
   .warn { font-size: 13px; color: #E5484D; margin: 4px 0 8px; }
-  .sheet .size-review { margin: 12px 0; font-size: 13px; line-height: 1.5; }
-  .sheet .size-review summary { cursor: pointer; font-weight: 600; }
-  .sheet .size-review p { margin-top: 6px; color: #666; }
+  .sheet :is(.size-review, .size-comparison) { margin: 12px 0; font-size: 13px; line-height: 1.5; }
+  .sheet :is(.size-review, .size-comparison) summary { cursor: pointer; font-weight: 600; }
+  .sheet :is(.size-review, .size-comparison) p { margin-top: 6px; color: #666; }
   .sheet .bottom-bar { position: sticky; transform: none; left: 0; margin: 8px -16px 0; width: auto; }
 
   /* 장바구니 */
@@ -319,6 +319,30 @@ function pickSize(size) {
   render();
 }
 
+const formatDifference = new Intl.NumberFormat("ko-KR", {
+  signDisplay: "exceptZero", maximumFractionDigits: 2
+});
+
+function SizeComparison(p, selectedSize) {
+  if (!selectedSize || !p.measure?.cols.length) return "";
+
+  const selectedIndex = p.sizes.findIndex((option) => option.size === selectedSize);
+  const larger = p.sizes[selectedIndex + 1];
+  if (selectedIndex < 0 || !larger || larger.stock === "품절") return "";
+
+  const { cols, rows } = p.measure;
+  const current = rows[selectedSize];
+  const next = rows[larger.size];
+  if (!cols.every((_, i) => Number.isFinite(current?.[i]) && Number.isFinite(next?.[i]))) return "";
+
+  const differences = cols.map((label, i) => `${label} ${formatDifference.format(next[i] - current[i])}cm`);
+  return `<details class="size-comparison">
+    <summary>${larger.size} 사이즈와 실측 비교</summary>
+    <p><b>${selectedSize} → ${larger.size} 사이즈로 바꾸면</b></p>
+    <p>${differences.join(" · ")}</p>
+  </details>`;
+}
+
 function OptionSheet(p) {
   const selectedSize = state.selectedSizes.get(p.id);
   const review = p.sizeReview;
@@ -337,6 +361,7 @@ function OptionSheet(p) {
           <span class="dot"></span>${s.size}${s.stock !== "있음" ? `<span class="stock">${s.stock}</span>` : ""}
         </button>`).join("")}
       ${state.warn ? `<p class="warn" role="alert">${state.warn}</p>` : ""}
+      ${SizeComparison(p, selectedSize)}
       ${sizeReview}
       <div class="bottom-bar">
         <button class="btn line" onclick="addToCart(false)">장바구니</button>
