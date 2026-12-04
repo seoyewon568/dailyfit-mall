@@ -97,22 +97,13 @@
   .banner-copy { position: relative; z-index: 1; max-width: min(58%, 530px); }
   .banner h1 { font-size: clamp(29px, 5.4vw, 68px); line-height: 1.09; font-weight: 900; letter-spacing: -.085em; }
   .banner p { margin-top: 12px; font-size: clamp(13px, 1.6vw, 17px); color: #dedede; }
-  .banner-art { position: absolute; inset: 0 0 0 50%; pointer-events: none; }
-  .banner-art::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    right: -5%;
-    transform: translateY(-50%);
-    width: 93%;
-    aspect-ratio: 1;
-    border: 1px solid #ffffff28;
-    border-radius: 50%;
-    box-shadow: 0 0 0 18px #ffffff0a, 0 0 0 38px #ffffff08;
+  .banner-art { position: absolute; inset: 0 0 0 47%; pointer-events: none; }
+  .banner-art .product-photo {
+    height: 100%;
+    object-position: 50% 42%;
+    filter: grayscale(1);
+    mask-image: linear-gradient(90deg, transparent, #000 49%);
   }
-  .banner-art svg { position: absolute; height: auto; filter: grayscale(1) drop-shadow(0 16px 15px #0009); }
-  .banner-art svg:first-child { width: 55%; right: 5%; bottom: -15%; transform: rotate(16deg); }
-  .banner-art svg:last-child { width: 63%; right: 36%; bottom: -13%; transform: rotate(-14deg); opacity: .94; }
   .catalog { padding: 26px var(--gutter) 0; }
   .catalog h2 { font-size: clamp(21px, 3vw, 30px); letter-spacing: -.055em; }
   .chips { display: flex; gap: 8px; padding: 13px 2px 15px; overflow-x: auto; }
@@ -148,12 +139,11 @@
       radial-gradient(ellipse at 49% 36%, #fff 0, #f3f3f3 55%, #e8e8e8 100%);
   }
   .thumb { position: relative; width: 100%; aspect-ratio: 1 / 1.09; }
-  .thumb svg, .hero svg {
-    max-height: 76%;
-    max-width: 70%;
-    width: auto;
-    height: 75%;
-    filter: drop-shadow(0 12px 9px #0002);
+  .product-photo { display: block; width: 100%; height: auto; object-fit: cover; }
+  .thumb .product-photo, .hero .product-photo {
+    position: absolute;
+    inset: 0;
+    height: 100%;
   }
   .card .thumb::after, .hero::after {
     content: "";
@@ -183,16 +173,6 @@
   }
   .overview { display: grid; gap: 18px; margin-top: 20px; }
   .hero { position: relative; min-height: 240px; aspect-ratio: 1 / 1; border: 1px solid var(--line); border-radius: 22px; }
-  .counter {
-    position: absolute;
-    right: 14px;
-    bottom: 14px;
-    border-radius: 999px;
-    padding: 4px 10px;
-    background: #242424;
-    color: var(--paper);
-    font-size: 11px;
-  }
   .info { padding: 8px 3px 21px; }
   .info .brand { font-size: 13px; font-weight: 650; color: var(--muted); }
   .info .name { margin-top: 6px; font-size: clamp(25px, 4vw, 44px); line-height: 1.13; letter-spacing: -.065em; }
@@ -209,18 +189,21 @@
   }
   .tab { flex: 1; padding: 13px 0; font-size: 14px; color: var(--muted); text-align: center; }
   .tab.on { color: var(--ink); font-weight: 780; box-shadow: inset 0 -2px var(--ink); }
-  .detail-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 17px; }
-  .detail-img {
-    display: grid;
-    place-items: center;
-    min-height: 68px;
-    aspect-ratio: 2.7 / 1;
-    padding: 10px;
+  .detail-gallery { margin: 24px 0 0; }
+  .detail-gallery h2 { margin-bottom: 10px; font-size: 17px; letter-spacing: -.035em; }
+  .detail-photo {
+    aspect-ratio: 2 / 1;
+    max-height: 280px;
+    overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: 16px;
     background: var(--surface);
-    color: var(--muted);
-    font-size: 12px;
+  }
+  .detail-photo .product-photo {
+    height: 100%;
+    object-position: center 43%;
+    transform: scale(1.5);
+    transform-origin: 50% 44%;
   }
   .size-table { margin-top: 24px; padding: clamp(12px, 3vw, 22px); border: 1px solid var(--line); border-radius: 16px; }
   .size-table h4 { font-size: 16px; margin-bottom: 10px; }
@@ -335,7 +318,6 @@
   @media (min-width: 650px) {
     .overview { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: clamp(25px, 5vw, 56px); margin-block: 28px; }
     .overview .hero { aspect-ratio: 1.1 / 1; }
-    .detail-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .sheet { bottom: 16px; border-radius: 24px; }
   }
   @media (min-width: 840px) {
@@ -343,7 +325,8 @@
     .thumb { aspect-ratio: 1.16 / 1; }
   }
   @media (max-width: 620px) {
-    .banner-art { left: 59%; }
+    .banner-art { left: 56%; }
+    .banner-art .product-photo { mask-image: linear-gradient(90deg, transparent, #000 58%); }
   }
   @media (max-width: 380px) {
     .banner-copy { max-width: 63%; }
@@ -493,17 +476,9 @@ function toast(msg) {
   setTimeout(() => t.remove(), 1600);
 }
 
-// 상품 이미지 (사진 대신 단순한 그림)
-function productImage(p, w) {
-  const paths = {
-    pants: '<path d="M30 10 H120 L128 60 L148 210 H86 L75 80 L64 210 H2 L22 60 Z"/>',
-    tee: '<path d="M50 15 L65 8 H85 L100 15 L140 40 L122 66 L105 55 V205 H45 V55 L28 66 L10 40 Z"/>',
-    shirt: '<path d="M50 15 L65 8 H85 L100 15 L138 45 L124 70 L106 58 V208 H44 V58 L26 70 L12 45 Z"/><path d="M75 12 V208" stroke="rgba(0,0,0,0.25)" stroke-width="2" fill="none"/>',
-    cardigan: '<path d="M48 12 L66 6 H84 L102 12 L132 40 L146 190 L128 194 L112 70 V205 H38 V70 L22 194 L4 190 L18 40 Z"/><path d="M75 10 V205" stroke="rgba(0,0,0,0.3)" stroke-width="3" fill="none"/>',
-    skirt: '<path d="M48 18 H102 L138 205 H12 Z"/>',
-    bag: '<path d="M25 80 H125 L132 200 H18 Z"/><path d="M50 80 C50 30 100 30 100 80" stroke="#8A7A60" stroke-width="7" fill="none"/>'
-  };
-  return `<svg width="${w}" height="${Math.round(w * 220 / 150)}" viewBox="0 0 150 220" fill="${p.color}" stroke="rgba(0,0,0,0.12)" aria-label="${p.name} 이미지">${paths[p.shape]}</svg>`;
+function productImage(p, { eager = false, alt = p.name + " 이미지" } = {}) {
+  return `<img class="product-photo" src="assets/products/${p.id}.webp" alt="${alt}"
+    width="896" height="896" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 }
 
 function priceRow(p) {
@@ -535,7 +510,7 @@ function HomePage() {
         <p>매일 입기 좋은 기본템 최대 30% 할인</p>
       </div>
       <div class="banner-art" aria-hidden="true">
-        ${productImage(findProduct("denim"), 220)}${productImage(findProduct("tee"), 220)}
+        ${productImage(findProduct("denim"), { eager: true, alt: "" })}
       </div>
     </section>
     <section class="catalog" aria-labelledby="catalog-title">
@@ -543,7 +518,7 @@ function HomePage() {
       <div class="chips" role="group" aria-label="상품 카테고리">${cats.map((c) => `<button class="chip ${c === state.category ? "on" : ""}" aria-pressed="${c === state.category}" onclick="state.category='${c}'; render()">${c}</button>`).join("")}</div>
       <div class="grid">${list.map((p) => `
         <button class="card" onclick="go('detail','${p.id}')">
-          <div class="thumb">${productImage(p, 100)}</div>
+          <div class="thumb">${productImage(p)}</div>
           <div class="card-info">
             <p class="brand">${p.brand}</p>
             <p class="name">${p.name}</p>
@@ -571,12 +546,11 @@ function SizeTable(measure) {
 
 function DetailPage() {
   const p = findProduct(state.productId);
-  const detailImages = Array.from({ length: 12 }, (_, i) => `<div class="detail-img">상세 이미지 ${i + 1}/12</div>`).join("");
   const measure = measurementFor(p);
   return `${topBar(true)}
     <main class="detail">
       <div class="overview">
-        <div class="hero">${productImage(p, 220)}<span class="counter">1/5</span></div>
+        <div class="hero">${productImage(p, { eager: true })}</div>
         <div class="info">
           <p class="brand">${p.brand} ›</p>
           <h1 class="name">${p.name}</h1>
@@ -586,7 +560,10 @@ function DetailPage() {
         </div>
       </div>
       <div class="tabs"><span class="tab on">상품정보</span><span class="tab">리뷰 ${p.reviews}</span><span class="tab">문의</span></div>
-      <div class="detail-gallery">${detailImages}</div>
+      <section class="detail-gallery" aria-labelledby="product-details-title">
+        <h2 id="product-details-title">소재 디테일</h2>
+        <div class="detail-photo">${productImage(p, { alt: p.name + " 소재 확대" })}</div>
+      </section>
       <div id="product-measurements">${SizeTable(measure)}</div>
       <p class="notice">배송: 결제 후 1~3일 이내 출고 · 교환/반품: 수령 후 7일 이내 신청 가능</p>
     </main>
@@ -710,7 +687,7 @@ function CartPage() {
     <main class="cart">
     ${state.cart.map((i, idx) => { const p = findProduct(i.id); return `
       <div class="cart-item">
-        <div class="thumb">${productImage(p, 50)}</div>
+        <div class="thumb">${productImage(p)}</div>
         <div class="tx"><p>${p.name}</p><p class="op">${i.size} · ${won(salePrice(p))}</p>
           <div class="qty"><button onclick="changeQty(${idx},-1)">−</button><span>${i.qty}</span><button onclick="changeQty(${idx},1)">+</button></div>
         </div>
