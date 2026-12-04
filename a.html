@@ -5,103 +5,372 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>데일리핏</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #EDEDED; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; color: #111; }
-  button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
-  #app { max-width: 430px; min-height: 100vh; margin: 0 auto; background: #FFF; position: relative; padding-bottom: 80px; }
+  :root {
+    color-scheme: light;
+    --ink: #151515;
+    --muted: #626262;
+    --line: #e6e6e6;
+    --surface: #f6f6f6;
+    --canvas: #f3f3f2;
+    --paper: #fff;
+    --panel-shadow: 0 14px 34px -24px #0006, 0 2px 6px #00000008;
+    --card-shadow: 0 10px 22px -14px #0005, 0 2px 5px #00000008;
+    --danger: #a32b33;
+    --page: 1120px;
+    --detail: 976px;
+    --gutter: clamp(16px, 4vw, 40px);
+    --header: 64px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #e6e6e5;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    line-height: 1.5;
+    word-break: keep-all;
+  }
+  p, h1, h2, h4 { margin: 0; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :is(button, summary):focus-visible { outline: 2px solid #484848; outline-offset: 3px; }
+  #app {
+    position: relative;
+    max-width: var(--page);
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin-inline: auto;
+    background: var(--canvas);
+    box-shadow: 0 16px 55px #00000016;
+  }
+
+  #app:has(.bottom-bar) { padding-bottom: 88px; }
 
   /* 상단 바 */
-  .top { position: sticky; top: 0; z-index: 5; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: #FFF; border-bottom: 1px solid #EEE; }
-  .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
-  .top .icons { display: flex; gap: 14px; align-items: center; }
-  .back { font-size: 28px; line-height: 1; padding-right: 8px; }
-  .cart-btn { position: relative; font-size: 15px; font-weight: 600; }
-  .badge { display: inline-flex; vertical-align: 1px; margin-left: 4px; min-width: 18px; height: 18px; border-radius: 9px; background: #111; color: #FFF; font-size: 11px; align-items: center; justify-content: center; padding: 0 5px; }
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    height: var(--header);
+    padding-inline: var(--gutter);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 4px 16px #00000009;
+  }
+  .top-start, .top .icons { display: flex; align-items: center; gap: 14px; }
+  .logo { font-size: 22px; font-weight: 900; letter-spacing: -.075em; }
+  .back, .cart-btn {
+    min-height: 40px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+  }
+  .back { width: 40px; font-size: 27px; line-height: 1; padding-bottom: 3px; }
+  .cart-btn { padding-inline: 14px; font-size: 13px; font-weight: 750; }
+  .badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: 19px;
+    height: 19px;
+    padding-inline: 5px;
+    margin-left: 7px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 11px;
+  }
 
   /* 홈 */
-  .banner { margin: 12px 16px; padding: 20px; background: #F3EFE8; border-radius: 12px; }
-  .banner b { display: block; font-size: 18px; margin-bottom: 4px; }
-  .banner span { font-size: 13px; color: #666; }
-  .chips { display: flex; gap: 8px; padding: 4px 16px 12px; overflow-x: auto; }
-  .chip { flex: none; padding: 7px 14px; border: 1px solid #DDD; border-radius: 18px; font-size: 13px; }
-  .chip.on { background: #111; color: #FFF; border-color: #111; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 10px; padding: 0 16px; }
-  .card { text-align: left; }
-  .thumb { aspect-ratio: 3 / 4; background: #F1EEE9; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
-  .card .brand { font-size: 12px; color: #888; margin-top: 8px; }
-  .card .name { font-size: 14px; margin-top: 2px; line-height: 1.35; }
-  .price-row { display: flex; gap: 6px; align-items: baseline; margin-top: 4px; }
-  .dc { color: #E5484D; font-weight: 700; }
-  .price { font-weight: 700; }
-  .card .rv { font-size: 12px; color: #888; margin-top: 4px; }
+  .banner {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    aspect-ratio: 2.7 / 1;
+    min-height: 228px;
+    margin: 21px var(--gutter) 0;
+    padding: clamp(23px, 4.8vw, 62px);
+    border-radius: clamp(18px, 3vw, 30px);
+    background: #dfdcd7;
+    color: var(--ink);
+    box-shadow: 0 17px 32px -22px #0007, 0 2px 8px #0001;
+  }
+  .banner-art, .banner::after { position: absolute; inset: 0; pointer-events: none; }
+  .banner-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .banner::after {
+    content: "";
+    background: linear-gradient(90deg, #f9f7f32b, transparent 38%);
+  }
+  .banner-copy { position: relative; z-index: 1; max-width: 36%; }
+  .banner h1 { font-size: clamp(29px, 4.55vw, 56px); line-height: 1.08; font-weight: 900; letter-spacing: -.075em; text-wrap: balance; }
+  .banner p { margin-top: 11px; font-size: clamp(13px, 1.6vw, 16px); color: #41403d; }
+  .catalog {
+    position: relative;
+    margin: 23px var(--gutter) 0;
+    padding: clamp(14px, 2.5vw, 27px);
+    border: 1px solid var(--line);
+    border-radius: 25px;
+    background: var(--paper);
+    box-shadow: var(--panel-shadow);
+  }
+  .catalog h2 { font-size: clamp(21px, 3vw, 30px); letter-spacing: -.055em; }
+  .chips { display: flex; gap: 8px; padding: 13px 2px 15px; overflow-x: auto; }
+  .chip {
+    flex: none;
+    min-height: 36px;
+    padding: 6px 15px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .chip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2.2vw, 24px); }
+  .card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--line);
+    border-radius: clamp(14px, 2vw, 21px);
+    background: var(--paper);
+    box-shadow: var(--card-shadow);
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+  .thumb, .hero {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 49% 36%, #fff 0, #f3f3f3 55%, #e8e8e8 100%);
+  }
+  .thumb { position: relative; width: 100%; aspect-ratio: 1 / 1.09; }
+  .product-photo { display: block; width: 100%; height: auto; object-fit: cover; }
+  .thumb .product-photo, .hero .product-photo {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px #00000004;
+    pointer-events: none;
+  }
+  .card-info { width: 100%; display: flex; flex-direction: column; flex: 1; padding: clamp(10px, 1.65vw, 17px); }
+  .card .brand { font-size: 11px; color: var(--muted); }
+  .card .name { margin: 4px 0 7px; font-size: clamp(13px, 1.7vw, 17px); line-height: 1.3; font-weight: 770; }
+  .price-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-top: 4px; }
+  .card .price-row { margin-top: auto; }
+  .dc { color: var(--ink); font-weight: 780; }
+  .card .dc { padding: 1px 6px; background: var(--surface); border-radius: 5px; font-size: 11px; }
+  .price { font-weight: 820; }
+  .card .price { font-size: clamp(14px, 1.75vw, 17px); }
+  .card .rv { font-size: 11px; color: var(--muted); margin-top: 5px; }
+  .footer { margin-top: 38px; border-top: 1px solid var(--line); padding: 19px var(--gutter); font-size: 12px; color: var(--muted); }
 
   /* 상품 상세 */
-  .hero { height: 420px; background: #F1EEE9; display: flex; align-items: center; justify-content: center; position: relative; }
-  .counter { position: absolute; right: 12px; bottom: 12px; background: rgba(0,0,0,0.45); color: #FFF; font-size: 12px; padding: 3px 9px; border-radius: 10px; }
-  .info { padding: 16px; border-bottom: 8px solid #F5F5F5; }
-  .info .brand { font-size: 13px; color: #666; }
-  .info .name { font-size: 18px; margin-top: 4px; }
-  .info .origin { font-size: 13px; color: #AAA; text-decoration: line-through; margin-top: 10px; }
-  .info .price-row { font-size: 20px; margin-top: 2px; }
-  .info .rv { font-size: 13px; color: #666; margin-top: 8px; }
-  .tabs { display: flex; border-bottom: 1px solid #EEE; position: sticky; top: 52px; background: #FFF; z-index: 4; }
-  .tab { flex: 1; padding: 13px 0; font-size: 14px; color: #888; text-align: center; }
-  .tab.on { color: #111; font-weight: 700; border-bottom: 2px solid #111; }
-  .detail-img { margin: 0 16px 8px; height: 260px; background: #F7F5F2; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #BBB; font-size: 13px; }
-  .detail-img:first-of-type { margin-top: 16px; }
-  .size-table { margin: 24px 16px; }
-  .size-table h4 { font-size: 15px; margin-bottom: 10px; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: center; }
-  th, td { border: 1px solid #E5E5E5; padding: 9px 4px; }
-  th { background: #F7F7F7; font-weight: 600; }
-  .notice { margin: 16px; font-size: 12px; color: #999; line-height: 1.6; }
+  .detail, .cart {
+    max-width: calc(var(--detail) + 2 * var(--gutter));
+    padding-inline: var(--gutter);
+    margin-inline: auto;
+  }
+  .overview {
+    display: grid;
+    gap: 18px;
+    margin: 20px 0 16px;
+    padding: clamp(10px, 2vw, 23px);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--paper);
+    box-shadow: var(--panel-shadow);
+  }
+  .hero { position: relative; min-height: 220px; aspect-ratio: 1 / 1; border: 1px solid var(--line); border-radius: 17px; }
+  .info { padding: 0 7px 12px; }
+  .info .brand { font-size: 13px; font-weight: 650; color: var(--muted); }
+  .info .name { margin-top: 6px; font-size: clamp(25px, 4vw, 44px); line-height: 1.13; letter-spacing: -.065em; }
+  .info .origin { margin-top: 17px; color: var(--muted); font-size: 13px; text-decoration: line-through; }
+  .info .price-row { font-size: clamp(22px, 3vw, 31px); }
+  .info .rv { display: inline-block; margin-top: 13px; padding: 5px 10px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; }
+  .tabs {
+    display: flex;
+    position: sticky;
+    top: var(--header);
+    z-index: 4;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px #00000008;
+  }
+  .tab { flex: 1; padding: 13px 0; font-size: 14px; color: var(--muted); text-align: center; }
+  .tab.on { color: var(--ink); font-weight: 780; box-shadow: inset 0 -2px var(--ink); }
+  .detail-gallery { margin: 19px 0 0; padding: clamp(12px, 2.3vw, 22px); border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: var(--panel-shadow); }
+  .detail-gallery h2 { margin-bottom: 10px; font-size: 17px; letter-spacing: -.035em; }
+  .detail-photo {
+    aspect-ratio: 2 / 1;
+    max-height: 280px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+  .detail-photo .product-photo {
+    height: 100%;
+    object-position: center 43%;
+    transform: scale(1.5);
+    transform-origin: 50% 44%;
+  }
+  .size-table { margin-top: 24px; padding: clamp(12px, 3vw, 22px); border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: var(--panel-shadow); }
+  .size-table h4 { font-size: 16px; margin-bottom: 10px; }
+  .size-table table { width: 100%; border-collapse: collapse; font-size: clamp(11px, 2.9vw, 14px); text-align: center; font-variant-numeric: tabular-nums; }
+  .size-table :is(th, td) { border-bottom: 1px solid var(--line); padding: 9px 3px; }
+  .size-table th { background: var(--surface); font-weight: 700; }
+  .notice { padding: 17px 0; color: var(--muted); font-size: 12px; }
 
-  /* 하단 구매 바 */
-  .bottom-bar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; display: flex; gap: 8px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #FFF; border-top: 1px solid #EEE; z-index: 10; }
-  .heart { width: 52px; height: 52px; border: 1px solid #DDD; border-radius: 8px; font-size: 22px; }
-  .btn { flex: 1; height: 52px; border-radius: 8px; background: #111; color: #FFF; font-size: 16px; font-weight: 700; }
-  .btn.line { background: #FFF; color: #111; border: 1px solid #111; }
+  /* 구매 바와 옵션 시트 */
+  .bottom-bar {
+    position: fixed;
+    z-index: 10;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: var(--page);
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -8px 20px #00000008;
+  }
+  .heart { flex: none; width: 50px; min-height: 50px; border: 1px solid var(--line); border-radius: 12px; font-size: 22px; }
+  .btn {
+    flex: 1;
+    max-width: 480px;
+    min-height: 50px;
+    padding: 9px 15px;
+    border-radius: 12px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 15px;
+    font-weight: 780;
+  }
+  .btn.line { background: var(--paper); color: var(--ink); border: 1px solid var(--ink); }
+  .dim { position: fixed; inset: 0; z-index: 20; background: #10101090; }
+  .sheet {
+    --sheet-gutter: clamp(16px, 4vw, 24px);
+    position: fixed;
+    z-index: 21;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 490px;
+    max-height: 89vh;
+    max-height: 89dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 10px var(--sheet-gutter) 0;
+    border-radius: 24px 24px 0 0;
+    background: var(--paper);
+    box-shadow: 0 16px 48px #0005;
+  }
+  .handle { width: 37px; height: 4px; margin: 0 auto 11px; border-radius: 999px; background: #c9c9c9; }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 9px; }
+  .sheet-head b { font-size: 21px; letter-spacing: -.045em; }
+  .sheet-close { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: var(--surface); font-size: 24px; line-height: 1; }
+  .sheet .label { margin-bottom: 7px; font-size: 12px; color: var(--muted); font-weight: 650; }
+  .radio {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 13px;
+    margin-bottom: 7px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .radio .dot { flex: none; width: 17px; height: 17px; border: 1px solid #8a8a8a; border-radius: 50%; }
+  .radio.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--surface); }
+  .radio.on .dot { border: 5px solid var(--ink); }
+  .radio .stock { margin-left: auto; color: var(--danger); font-size: 12px; }
+  .radio:disabled { color: var(--muted); background: var(--surface); }
+  .warn { margin: 6px 0; color: var(--danger); font-size: 13px; }
+  .sheet :is(.size-review, .size-comparison) {
+    margin: 8px 0;
+    padding: 0 11px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    font-size: 13px;
+  }
+  .sheet :is(.size-review, .size-comparison) summary { padding: 9px 0; min-height: 38px; cursor: pointer; font-weight: 750; }
+  .sheet :is(.size-review, .size-comparison) p { margin: 0 0 7px; color: var(--muted); }
+  .sheet .bottom-bar { position: sticky; left: 0; width: auto; margin: 9px calc(-1 * var(--sheet-gutter)) 0; padding-inline: var(--sheet-gutter); transform: none; }
 
-  /* 옵션 시트 */
-  .dim { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 20; }
-  .sheet { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: #FFF; border-radius: 18px 18px 0 0; z-index: 21; padding: 10px 16px 0; max-height: 85vh; overflow-y: auto; }
-  .handle { width: 40px; height: 4px; border-radius: 2px; background: #D5D5D5; margin: 0 auto 14px; }
-  .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-  .sheet-head b { font-size: 17px; }
-  .sheet .label { font-size: 13px; color: #666; margin-bottom: 8px; }
-  .radio { width: 100%; display: flex; align-items: center; gap: 10px; padding: 13px 14px; border: 1px solid #E2E2E2; border-radius: 10px; margin-bottom: 8px; font-size: 15px; }
-  .radio .dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #BBB; flex: none; }
-  .radio.on { border: 2px solid #111; }
-  .radio.on .dot { border: 6px solid #111; }
-  .radio .stock { margin-left: auto; font-size: 13px; color: #E5484D; }
-  .radio:disabled { color: #BBB; }
-  .warn { font-size: 13px; color: #E5484D; margin: 4px 0 8px; }
-  .sheet :is(.size-review, .size-comparison) { margin: 12px 0; font-size: 13px; line-height: 1.5; }
-  .sheet :is(.size-review, .size-comparison) summary { cursor: pointer; font-weight: 600; }
-  .sheet :is(.size-review, .size-comparison) p { margin-top: 6px; color: #666; }
-  .sheet .bottom-bar { position: sticky; transform: none; left: 0; margin: 8px -16px 0; width: auto; }
+  /* 장바구니와 주문 완료 */
+  .cart { padding-top: 18px; }
+  .cart-item { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 12px; padding: 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); box-shadow: var(--card-shadow); }
+  .cart-item .thumb { width: clamp(70px, 12vw, 94px); flex: none; border-radius: 12px; }
+  .cart-item .tx { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; }
+  .cart-item .op { margin-top: 4px; color: var(--muted); font-size: 13px; font-weight: 500; }
+  .qty { display: inline-flex; align-items: center; margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; }
+  .qty button { width: 34px; height: 34px; font-size: 16px; }
+  .qty span { min-width: 27px; text-align: center; font-size: 13px; }
+  .remove { padding: 5px; color: var(--muted); font-size: 12px; }
+  .sum { display: flex; justify-content: space-between; gap: 10px; padding: 14px 15px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); font-size: 16px; font-weight: 800; }
+  .empty, .done { padding: 80px var(--gutter); text-align: center; color: var(--muted); }
+  .empty .btn { padding-inline: 24px; margin-top: 16px; }
+  .done .check { display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 18px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 26px; }
+  .done h2 { color: var(--ink); font-size: 22px; }
+  .done p { margin-top: 8px; font-size: 14px; }
+  .toast { position: fixed; bottom: 85px; left: 50%; z-index: 30; transform: translateX(-50%); border-radius: 999px; padding: 10px 17px; background: var(--ink); color: var(--paper); white-space: nowrap; font-size: 13px; }
 
-  /* 장바구니 */
-  .cart-item { display: flex; gap: 12px; padding: 16px; border-bottom: 1px solid #F0F0F0; }
-  .cart-item .thumb { width: 84px; flex: none; }
-  .cart-item .tx { flex: 1; font-size: 14px; }
-  .cart-item .op { font-size: 13px; color: #888; margin-top: 4px; }
-  .qty { display: inline-flex; align-items: center; border: 1px solid #DDD; border-radius: 6px; margin-top: 10px; }
-  .qty button { width: 30px; height: 28px; font-size: 16px; }
-  .qty span { width: 28px; text-align: center; font-size: 13px; }
-  .remove { font-size: 13px; color: #999; align-self: flex-start; }
-  .sum { display: flex; justify-content: space-between; padding: 18px 16px; font-size: 16px; font-weight: 700; }
-  .empty { padding: 80px 16px; text-align: center; color: #888; }
-  .empty .btn { display: inline-block; width: auto; padding: 0 28px; margin-top: 20px; line-height: 52px; }
-
-  /* 주문 완료 */
-  .done { padding: 90px 24px 24px; text-align: center; }
-  .check { width: 64px; height: 64px; border-radius: 50%; background: #111; color: #FFF; font-size: 32px; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; }
-  .done h2 { font-size: 21px; }
-  .done p { font-size: 14px; color: #666; margin-top: 8px; line-height: 1.6; }
-
-  .toast { position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); background: rgba(17,17,17,0.9); color: #FFF; font-size: 14px; padding: 11px 18px; border-radius: 22px; z-index: 30; white-space: nowrap; }
-  .footer { padding: 28px 16px; font-size: 11px; color: #AAA; text-align: center; }
+  @media (min-width: 650px) {
+    .overview { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: clamp(25px, 5vw, 56px); margin-block: 28px; }
+    .overview .hero { aspect-ratio: 1.1 / 1; }
+    .sheet { bottom: 16px; border-radius: 24px; }
+  }
+  @media (min-width: 840px) {
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .thumb { aspect-ratio: 1.16 / 1; }
+  }
+  @media (max-width: 600px) {
+    .banner { aspect-ratio: 4 / 5; align-items: flex-start; padding: clamp(19px, 5.3vw, 31px) clamp(22px, 8vw, 43px); }
+    .banner-copy { max-width: none; width: 100%; }
+    .banner h1 { font-size: clamp(27px, 7.15vw, 38px); text-wrap: wrap; }
+    .banner p { margin-top: 7px; }
+    .banner::after { background: linear-gradient(155deg, #f8f7f49c 0, #f8f7f43d 20%, transparent 43%); }
+    .catalog { margin: 17px 12px 0; padding: 13px 9px; border-radius: 18px; }
+    .grid { gap: 9px; }
+    .chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; padding-inline: 0; overflow: visible; }
+    .chip { min-width: 0; padding-inline: 3px; font-size: 12px; white-space: nowrap; }
+  }
+  @media (max-width: 380px) {
+    .top-start { gap: 9px; }
+  }
+  @media (hover: hover) {
+    .card:hover { border-color: #bbb; box-shadow: 0 16px 26px -15px #0006, 0 3px 8px #0000000d; transform: translateY(-4px); }
+    :is(.back, .cart-btn, .chip:not(.on), .heart, .sheet-close):hover { background: #eee; }
+    .btn:not(.line):hover { background: #343434; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card { transition: none; }
+  }
 </style>
 </head>
 <body>
@@ -236,17 +505,9 @@ function toast(msg) {
   setTimeout(() => t.remove(), 1600);
 }
 
-// 상품 이미지 (사진 대신 단순한 그림)
-function productImage(p, w) {
-  const paths = {
-    pants: '<path d="M30 10 H120 L128 60 L148 210 H86 L75 80 L64 210 H2 L22 60 Z"/>',
-    tee: '<path d="M50 15 L65 8 H85 L100 15 L140 40 L122 66 L105 55 V205 H45 V55 L28 66 L10 40 Z"/>',
-    shirt: '<path d="M50 15 L65 8 H85 L100 15 L138 45 L124 70 L106 58 V208 H44 V58 L26 70 L12 45 Z"/><path d="M75 12 V208" stroke="rgba(0,0,0,0.25)" stroke-width="2" fill="none"/>',
-    cardigan: '<path d="M48 12 L66 6 H84 L102 12 L132 40 L146 190 L128 194 L112 70 V205 H38 V70 L22 194 L4 190 L18 40 Z"/><path d="M75 10 V205" stroke="rgba(0,0,0,0.3)" stroke-width="3" fill="none"/>',
-    skirt: '<path d="M48 18 H102 L138 205 H12 Z"/>',
-    bag: '<path d="M25 80 H125 L132 200 H18 Z"/><path d="M50 80 C50 30 100 30 100 80" stroke="#8A7A60" stroke-width="7" fill="none"/>'
-  };
-  return `<svg width="${w}" height="${Math.round(w * 220 / 150)}" viewBox="0 0 150 220" fill="${p.color}" stroke="rgba(0,0,0,0.12)" aria-label="${p.name} 이미지">${paths[p.shape]}</svg>`;
+function productImage(p, { eager = false, alt = p.name + " 이미지" } = {}) {
+  return `<img class="product-photo" src="assets/products/${p.id}.webp" alt="${alt}"
+    width="896" height="896" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 }
 
 function priceRow(p) {
@@ -255,7 +516,10 @@ function priceRow(p) {
 
 function topBar(withBack) {
   return `<header class="top">
-    ${withBack ? `<button class="back" onclick="go('home')" aria-label="뒤로">‹</button>` : `<button class="logo" onclick="go('home')">데일리핏</button>`}
+    <div class="top-start">
+      ${withBack ? `<button class="back" onclick="go('home')" aria-label="뒤로">‹</button>` : ""}
+      <button class="logo" onclick="go('home')">데일리핏</button>
+    </div>
     <div class="icons">
       <button class="cart-btn" onclick="go('cart')">장바구니${cartCount() ? `<span class="badge">${cartCount()}</span>` : ""}</button>
     </div>
@@ -269,17 +533,32 @@ function HomePage() {
   const cats = ["전체", "상의", "하의", "아우터", "가방"];
   const list = PRODUCTS.filter((p) => state.category === "전체" || p.category === state.category);
   return `${topBar(false)}
-    <div class="banner"><b>데일리 베이직 위크</b><span>매일 입기 좋은 기본템 최대 30% 할인</span></div>
-    <div class="chips">${cats.map((c) => `<button class="chip ${c === state.category ? "on" : ""}" onclick="state.category='${c}'; render()">${c}</button>`).join("")}</div>
-    <div class="grid">${list.map((p) => `
-      <button class="card" onclick="go('detail','${p.id}')">
-        <div class="thumb">${productImage(p, 100)}</div>
-        <p class="brand">${p.brand}</p>
-        <p class="name">${p.name}</p>
-        ${priceRow(p)}
-        <p class="rv">★ ${p.rating} · 리뷰 ${p.reviews}</p>
-      </button>`).join("")}
-    </div>
+    <section class="banner" aria-labelledby="banner-title">
+      <div class="banner-copy">
+        <h1 id="banner-title">데일리 베이직 위크</h1>
+        <p>매일 입기 좋은 기본템 최대 30% 할인</p>
+      </div>
+      <picture class="banner-art" aria-hidden="true">
+        <source media="(max-width: 600px)" srcset="assets/campaign/dailyfit-studio-mobile.webp">
+        <img src="assets/campaign/dailyfit-studio-wide.webp" width="1440" height="533" alt=""
+          fetchpriority="high" decoding="async">
+      </picture>
+    </section>
+    <section class="catalog" aria-labelledby="catalog-title">
+      <h2 id="catalog-title">상품</h2>
+      <div class="chips" role="group" aria-label="상품 카테고리">${cats.map((c) => `<button class="chip ${c === state.category ? "on" : ""}" aria-pressed="${c === state.category}" onclick="state.category='${c}'; render()">${c}</button>`).join("")}</div>
+      <div class="grid">${list.map((p) => `
+        <button class="card" onclick="go('detail','${p.id}')">
+          <div class="thumb">${productImage(p)}</div>
+          <div class="card-info">
+            <p class="brand">${p.brand}</p>
+            <p class="name">${p.name}</p>
+            ${priceRow(p)}
+            <p class="rv">★ ${p.rating} · 리뷰 ${p.reviews}</p>
+          </div>
+        </button>`).join("")}
+      </div>
+    </section>
     <p class="footer">실습용 가상 쇼핑몰입니다. 실제 판매·결제가 이루어지지 않습니다.</p>`;
 }
 
@@ -298,21 +577,27 @@ function SizeTable(measure) {
 
 function DetailPage() {
   const p = findProduct(state.productId);
-  const detailImages = Array.from({ length: 12 }, (_, i) => `<div class="detail-img">상세 이미지 ${i + 1}/12</div>`).join("");
   const measure = measurementFor(p);
   return `${topBar(true)}
-    <div class="hero">${productImage(p, 220)}<span class="counter">1/5</span></div>
-    <div class="info">
-      <p class="brand">${p.brand} ›</p>
-      <p class="name">${p.name}</p>
-      ${p.discount ? `<p class="origin">${won(p.price)}</p>` : ""}
-      ${priceRow(p)}
-      <p class="rv">★ ${p.rating} · 리뷰 ${p.reviews}</p>
-    </div>
-    <div class="tabs"><span class="tab on">상품정보</span><span class="tab">리뷰 ${p.reviews}</span><span class="tab">문의</span></div>
-    ${detailImages}
-    <div id="product-measurements">${SizeTable(measure)}</div>
-    <p class="notice">배송: 결제 후 1~3일 이내 출고 · 교환/반품: 수령 후 7일 이내 신청 가능</p>
+    <main class="detail">
+      <div class="overview">
+        <div class="hero">${productImage(p, { eager: true })}</div>
+        <div class="info">
+          <p class="brand">${p.brand} ›</p>
+          <h1 class="name">${p.name}</h1>
+          ${p.discount ? `<p class="origin">${won(p.price)}</p>` : ""}
+          ${priceRow(p)}
+          <p class="rv">★ ${p.rating} · 리뷰 ${p.reviews}</p>
+        </div>
+      </div>
+      <div class="tabs"><span class="tab on">상품정보</span><span class="tab">리뷰 ${p.reviews}</span><span class="tab">문의</span></div>
+      <section class="detail-gallery" aria-labelledby="product-details-title">
+        <h2 id="product-details-title">소재 디테일</h2>
+        <div class="detail-photo">${productImage(p, { alt: p.name + " 소재 확대" })}</div>
+      </section>
+      <div id="product-measurements">${SizeTable(measure)}</div>
+      <p class="notice">배송: 결제 후 1~3일 이내 출고 · 교환/반품: 수령 후 7일 이내 신청 가능</p>
+    </main>
     <div class="bottom-bar">
       <button class="heart" aria-label="찜하기">♡</button>
       <button class="btn" onclick="openSheet()">구매하기</button>
@@ -387,7 +672,10 @@ function OptionSheet(p, measure) {
   return `<div class="dim" onclick="closeSheet()"></div>
     <div class="sheet" role="dialog" aria-label="옵션 선택">
       <div class="handle"></div>
-      <div class="sheet-head"><b>옵션 선택</b></div>
+      <div class="sheet-head">
+        <b>옵션 선택</b>
+        <button type="button" class="sheet-close" aria-label="옵션 닫기" onclick="closeSheet()">×</button>
+      </div>
       <p class="label">사이즈</p>
       ${p.sizes.map((s) => `
         <button class="radio ${selectedSize === s.size ? "on" : ""}" ${s.stock === "품절" ? "disabled" : ""} aria-pressed="${selectedSize === s.size}" onclick="pickSize('${s.size}')">
@@ -427,15 +715,17 @@ const cartTotal = () => state.cart.reduce((s, i) => s + salePrice(findProduct(i.
 function CartPage() {
   if (!state.cart.length) return `${topBar(true)}<div class="empty">장바구니가 비어 있어요<br><button class="btn" onclick="go('home')">쇼핑하러 가기</button></div>`;
   return `${topBar(true)}
+    <main class="cart">
     ${state.cart.map((i, idx) => { const p = findProduct(i.id); return `
       <div class="cart-item">
-        <div class="thumb">${productImage(p, 50)}</div>
+        <div class="thumb">${productImage(p)}</div>
         <div class="tx"><p>${p.name}</p><p class="op">${i.size} · ${won(salePrice(p))}</p>
           <div class="qty"><button onclick="changeQty(${idx},-1)">−</button><span>${i.qty}</span><button onclick="changeQty(${idx},1)">+</button></div>
         </div>
         <button class="remove" onclick="removeItem(${idx})">삭제</button>
       </div>`; }).join("")}
     <div class="sum"><span>총 결제 금액</span><span>${won(cartTotal())}</span></div>
+    </main>
     <div class="bottom-bar"><button class="btn" onclick="order()">${won(cartTotal())} 주문하기</button></div>`;
 }
 
