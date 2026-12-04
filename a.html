@@ -95,19 +95,19 @@
     margin: 21px var(--gutter) 0;
     padding: clamp(23px, 4.8vw, 62px);
     border-radius: clamp(18px, 3vw, 30px);
-    background: #252422;
-    color: var(--paper);
-    box-shadow: 0 22px 38px -21px #0009, 0 3px 12px #0002;
+    background: #dfdcd7;
+    color: var(--ink);
+    box-shadow: 0 17px 32px -22px #0007, 0 2px 8px #0001;
   }
   .banner-art, .banner::after { position: absolute; inset: 0; pointer-events: none; }
   .banner-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .banner::after {
     content: "";
-    background: linear-gradient(90deg, #15141355 0, #15141315 42%, transparent 58%);
+    background: linear-gradient(90deg, #f9f7f32b, transparent 38%);
   }
-  .banner-copy { position: relative; z-index: 1; max-width: 45%; }
-  .banner h1 { font-size: clamp(31px, 5.1vw, 62px); line-height: 1.08; font-weight: 900; letter-spacing: -.075em; text-wrap: balance; }
-  .banner p { margin-top: 12px; font-size: clamp(13px, 1.6vw, 16px); color: #efefed; }
+  .banner-copy { position: relative; z-index: 1; max-width: 36%; }
+  .banner h1 { font-size: clamp(29px, 4.55vw, 56px); line-height: 1.08; font-weight: 900; letter-spacing: -.075em; text-wrap: balance; }
+  .banner p { margin-top: 11px; font-size: clamp(13px, 1.6vw, 16px); color: #41403d; }
   .catalog {
     position: relative;
     margin: 23px var(--gutter) 0;
@@ -136,7 +136,6 @@
     flex-direction: column;
     overflow: hidden;
     width: 100%;
-    padding: clamp(5px, .8vw, 9px);
     text-align: left;
     border: 1px solid var(--line);
     border-radius: clamp(14px, 2vw, 21px);
@@ -151,14 +150,14 @@
     background:
       radial-gradient(ellipse at 49% 36%, #fff 0, #f3f3f3 55%, #e8e8e8 100%);
   }
-  .thumb { position: relative; width: 100%; aspect-ratio: 1 / 1.09; border-radius: clamp(9px, 1.3vw, 14px); }
+  .thumb { position: relative; width: 100%; aspect-ratio: 1 / 1.09; }
   .product-photo { display: block; width: 100%; height: auto; object-fit: cover; }
   .thumb .product-photo, .hero .product-photo {
     position: absolute;
     inset: 0;
     height: 100%;
   }
-  .card .thumb::after, .hero::after {
+  .hero::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -166,7 +165,7 @@
     box-shadow: inset 0 0 0 1px #00000004;
     pointer-events: none;
   }
-  .card-info { width: 100%; display: flex; flex-direction: column; flex: 1; padding: clamp(8px, 1.65vw, 15px); }
+  .card-info { width: 100%; display: flex; flex-direction: column; flex: 1; padding: clamp(10px, 1.65vw, 17px); }
   .card .brand { font-size: 11px; color: var(--muted); }
   .card .name { margin: 4px 0 7px; font-size: clamp(13px, 1.7vw, 17px); line-height: 1.3; font-weight: 770; }
   .price-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-top: 4px; }
@@ -351,11 +350,11 @@
     .thumb { aspect-ratio: 1.16 / 1; }
   }
   @media (max-width: 600px) {
-    .banner { aspect-ratio: 4 / 5; align-items: flex-start; padding-top: clamp(19px, 5.3vw, 31px); }
+    .banner { aspect-ratio: 4 / 5; align-items: flex-start; padding: clamp(19px, 5.3vw, 31px) clamp(22px, 8vw, 43px); }
     .banner-copy { max-width: none; width: 100%; }
     .banner h1 { font-size: clamp(27px, 7.15vw, 38px); text-wrap: wrap; }
     .banner p { margin-top: 7px; }
-    .banner::after { background: linear-gradient(180deg, #15141352 0, #15141316 24%, transparent 42%); }
+    .banner::after { background: linear-gradient(155deg, #f8f7f49c 0, #f8f7f43d 20%, transparent 43%); }
     .catalog { margin: 17px 12px 0; padding: 13px 9px; border-radius: 18px; }
     .grid { gap: 9px; }
     .chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; padding-inline: 0; overflow: visible; }
