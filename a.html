@@ -428,6 +428,7 @@
   {
     "id": "tee", "category": "상의", "brand": "데일리핏 스탠다드", "name": "베이직 반팔 티셔츠",
     "materialDescription":"고른 표면의 아이보리 원단과 골지 라운드 넥이 특징입니다. 몸통을 여유 있게 잡은 반팔 티셔츠예요.", "fitPhoto":"assets/fit/tee.jpg",
+    "fitExampleModel": {"height": 174, "weight": 64, "size": "M"},
     "price": 19900, "discount": 10, "rating": 4.7, "reviews": 312, "shape": "tee", "color": "#F4F1EA",
     "sizes": [{ "size": "S", "stock": "있음" }, { "size": "M", "stock": "있음" }, { "size": "L", "stock": "있음" }],
     "measure": { "cols": ["어깨", "가슴", "총장"], "rows": { "S": [44, 50, 66], "M": [46, 53, 68], "L": [48, 56, 70] } },
@@ -456,6 +457,7 @@
   {
     "id": "skirt", "category": "하의", "brand": "데일리핏", "name": "코튼 롱 스커트",
     "materialDescription":"짙은 올리브색 코튼 원단으로 만든 롱 스커트입니다. 허리에서 밑단으로 갈수록 넓어지는 A라인이에요.", "fitPhoto":"assets/fit/skirt.jpg",
+    "fitExampleModel": {"height": 165, "weight": 52, "size": "S"},
     "price": 34900, "discount": 0, "rating": 4.4, "reviews": 41, "shape": "skirt", "color": "#2F3A2F",
     "sizes": [{ "size": "S", "stock": "있음" }, { "size": "M", "stock": "품절" }],
     "measure": null, "model": null,
@@ -638,13 +640,17 @@ function MeasurementGuide(product, measure) {
 
 function FitExample(product) {
   if (!product.fitPhoto) return "";
-  const model = product.model;
+  const model = product.model ?? product.fitExampleModel;
+  const modelLabel = product.model ? "상품의 모델 착용 정보" : "AI 모델 착용 정보";
+  const modelNote = product.model
+    ? "위 수치는 기존 상품 정보에 등록된 모델 기준입니다."
+    : "키·몸무게·착용 사이즈는 AI 착용 예시를 위한 가상 설정입니다.";
   return `<section class="detail-gallery" aria-labelledby="fit-example-title">
     <h2 id="fit-example-title">AI 착용 예시</h2>
     <img class="fit-photo" src="${product.fitPhoto}" alt="${product.name} AI 착용 예시" width="900" height="1125" loading="lazy" decoding="async">
     <p class="fit-note">AI로 만든 이미지이며, 핏을 참고하는 용도입니다.</p>
-    ${model ? `<p class="fit-model"><strong>상품의 모델 착용 정보</strong> · ${model.height}cm · ${model.weight}kg · <strong>${model.size} 착용</strong></p>
-    <p class="fit-note">위 수치는 기존 상품 정보에 등록된 모델 기준입니다.</p>` : ""}
+    ${model ? `<p class="fit-model"><strong>${modelLabel}</strong> · ${model.height}cm · ${model.weight}kg · <strong>${model.size} 착용</strong></p>
+    <p class="fit-note">${modelNote}</p>` : ""}
   </section>`;
 }
 
