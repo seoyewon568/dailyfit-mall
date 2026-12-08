@@ -221,6 +221,34 @@
     line-height: 1.65;
   }
   .material-description { margin: 0 0 13px; }
+  .product-angles img {
+    display: block;
+    width: min(100%, 500px);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .angle-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 0 0 12px;
+  }
+  .angle-button {
+    min-height: 44px;
+    padding: 7px 16px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .angle-button[aria-pressed="true"] { border-color: #171717; background: #171717; color: #fff; }
+  .angle-button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   .fit-photo {
     display: block;
     width: min(100%, 500px);
@@ -413,6 +441,7 @@
   {
     "id": "denim", "category": "하의", "brand": "데일리핏 스탠다드", "name": "와이드 데님 팬츠",
     "materialDescription":"중청 데님에 밝은 스티치가 들어간 팬츠입니다. 허벅지부터 밑단까지 넓게 떨어지는 와이드 핏이에요.", "fitPhoto":"assets/fit/denim.jpg",
+    "anglePhotos": { "side": "assets/angles/denim-side.jpg", "back": "assets/angles/denim-back.jpg" },
     "price": 49900, "discount": 20, "rating": 4.6, "reviews": 128, "shape": "pants", "color": "#4A6A9A",
     "sizes": [{ "size": "S", "stock": "있음" }, { "size": "M", "stock": "있음" }, { "size": "L", "stock": "품절 임박" }],
     "measure": { "cols": ["허리", "허벅지", "밑위", "총장"], "rows": { "S": [72, 31, 28, 100], "M": [76, 32.5, 29, 101], "L": [80, 34, 30, 102] } },
@@ -428,6 +457,7 @@
   {
     "id": "tee", "category": "상의", "brand": "데일리핏 스탠다드", "name": "베이직 반팔 티셔츠",
     "materialDescription":"고른 표면의 아이보리 원단과 골지 라운드 넥이 특징입니다. 몸통을 여유 있게 잡은 반팔 티셔츠예요.", "fitPhoto":"assets/fit/tee.jpg",
+    "anglePhotos": { "side": "assets/angles/tee-side.jpg", "back": "assets/angles/tee-back.jpg" },
     "fitExampleModel": {"height": 174, "weight": 64, "size": "M"},
     "price": 19900, "discount": 10, "rating": 4.7, "reviews": 312, "shape": "tee", "color": "#F4F1EA",
     "sizes": [{ "size": "S", "stock": "있음" }, { "size": "M", "stock": "있음" }, { "size": "L", "stock": "있음" }],
@@ -439,6 +469,7 @@
   {
     "id": "shirt", "category": "상의", "brand": "데일리핏", "name": "오버핏 린넨 셔츠",
     "materialDescription":"은은한 결이 보이는 연한 하늘색 린넨 셔츠입니다. 어깨가 여유 있는 반소매에 자연스러운 주름이 보여요.", "fitPhoto":"assets/fit/shirt.jpg",
+    "anglePhotos": { "side": "assets/angles/shirt-side.jpg", "back": "assets/angles/shirt-back.jpg" },
     "price": 39900, "discount": 15, "rating": 4.5, "reviews": 64, "shape": "shirt", "color": "#D9E2EC",
     "sizes": [{ "size": "M", "stock": "있음" }, { "size": "L", "stock": "있음" }],
     "measure": null, "measureColumns": ["어깨", "가슴", "소매", "총장"], "model": { "height": 172, "weight": 56, "size": "M" },
@@ -448,6 +479,7 @@
   {
     "id": "cardigan", "category": "아우터", "brand": "데일리핏", "name": "울 블렌드 니트 가디건",
     "materialDescription":"잔잔한 짜임이 보이는 카멜색 울 블렌드 니트입니다. 목둘레와 소매 끝, 밑단은 골지로 마감했어요.", "fitPhoto":"assets/fit/cardigan.jpg",
+    "anglePhotos": { "side": "assets/angles/cardigan-side.jpg", "back": "assets/angles/cardigan-back.jpg" },
     "price": 59900, "discount": 25, "rating": 4.8, "reviews": 87, "shape": "cardigan", "color": "#B9A48A",
     "sizes": [{ "size": "FREE", "stock": "있음" }],
     "measure": { "cols": ["어깨", "가슴", "총장"], "rows": { "FREE": [50, 58, 64] } }, "model": { "height": 166, "weight": 50, "size": "FREE" },
@@ -457,6 +489,7 @@
   {
     "id": "skirt", "category": "하의", "brand": "데일리핏", "name": "코튼 롱 스커트",
     "materialDescription":"짙은 올리브색 코튼 원단으로 만든 롱 스커트입니다. 허리에서 밑단으로 갈수록 넓어지는 A라인이에요.", "fitPhoto":"assets/fit/skirt.jpg",
+    "anglePhotos": { "side": "assets/angles/skirt-side.jpg", "back": "assets/angles/skirt-back.jpg" },
     "fitExampleModel": {"height": 165, "weight": 52, "size": "S"},
     "price": 34900, "discount": 0, "rating": 4.4, "reviews": 41, "shape": "skirt", "color": "#2F3A2F",
     "sizes": [{ "size": "S", "stock": "있음" }, { "size": "M", "stock": "품절" }],
@@ -467,6 +500,7 @@
   {
     "id": "bag", "category": "가방", "brand": "데일리핏 데일리", "name": "캔버스 숄더백",
     "materialDescription":"밝은 베이지색 캔버스에 직조 무늬가 보이는 숄더백입니다. 길게 이어진 스트랩과 네모난 몸체가 특징이에요.",
+    "anglePhotos": { "side": "assets/angles/bag-side.jpg", "back": "assets/angles/bag-back.jpg" },
     "price": 29900, "discount": 30, "rating": 4.6, "reviews": 205, "shape": "bag", "color": "#E3D7C1",
     "sizes": [{ "size": "ONE SIZE", "stock": "있음" }],
     "measure": null, "model": null, "sizeReview": null,
@@ -489,6 +523,7 @@ const PRODUCTS = JSON.parse(document.querySelector("#product-data").textContent)
 const state = {
   page: "home",          // home | detail | cart | done
   productId: null,
+  productAngle: "front",
   category: "전체",
   sheetOpen: false,      // 옵션 시트 열림 여부
   selectedSizes: new Map(), // 상품별 임시 사이즈 선택
@@ -533,7 +568,10 @@ function measurementFor(product, data = measurementData) {
 
 function go(page, productId) {
   state.page = page;
-  if (productId) state.productId = productId;
+  if (productId) {
+    state.productId = productId;
+    state.productAngle = "front";
+  }
   state.sheetOpen = false; state.warn = "";
   render(); window.scrollTo(0, 0);
 }
@@ -638,6 +676,46 @@ function MeasurementGuide(product, measure) {
   </details>`;
 }
 
+const productAngleLabels = { front: "앞면", side: "옆면", back: "뒷면" };
+
+function productAngleImage(product, angle) {
+  return {
+    src: angle === "front" ? `assets/products/${product.id}.webp` : product.anglePhotos[angle],
+    alt: `${product.name} ${productAngleLabels[angle]}${angle === "front" ? "" : " AI 참고 이미지"}`
+  };
+}
+
+function selectProductAngle(angle) {
+  const product = findProduct(state.productId);
+  if (!product?.anglePhotos || !Object.hasOwn(productAngleLabels, angle)) return;
+
+  state.productAngle = angle;
+  const gallery = document.querySelector(".product-angles");
+  const image = gallery.querySelector("img");
+  const view = productAngleImage(product, angle);
+  image.src = view.src;
+  image.alt = view.alt;
+  gallery.querySelectorAll(".angle-button").forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.angle === angle));
+  });
+}
+
+function ProductAngleGallery(product) {
+  if (!product.anglePhotos) return "";
+  const view = productAngleImage(product, state.productAngle);
+  return `<section class="detail-gallery product-angles" aria-labelledby="product-angles-title">
+    <h2 id="product-angles-title">상품 다각도 사진</h2>
+    <div class="angle-buttons" role="group" aria-label="상품 사진 각도">
+      ${Object.entries(productAngleLabels).map(([angle, label]) =>
+        `<button type="button" class="angle-button" data-angle="${angle}"
+          aria-pressed="${state.productAngle === angle}" onclick="selectProductAngle('${angle}')">${label}</button>`
+      ).join("")}
+    </div>
+    <img src="${view.src}" alt="${view.alt}" width="896" height="896" loading="lazy" decoding="async">
+    <p class="fit-note">옆면과 뒷면은 앞면 상품 사진을 바탕으로 만든 AI 참고 이미지입니다.</p>
+  </section>`;
+}
+
 function FitExample(product) {
   if (!product.fitPhoto) return "";
   const model = product.model ?? product.fitExampleModel;
@@ -677,6 +755,7 @@ function DetailPage() {
       </section>
       <div id="product-measurements">${SizeTable(measure)}</div>
       ${MeasurementGuide(p, measure)}
+      ${ProductAngleGallery(p)}
       ${FitExample(p)}
       <p class="notice">배송: 결제 후 1~3일 이내 출고 · 교환/반품: 수령 후 7일 이내 신청 가능</p>
     </main>
