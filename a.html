@@ -259,6 +259,14 @@
     border-radius: 12px;
     background: var(--surface);
   }
+  .fit-photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(10px, 2vw, 18px);
+  }
+  .fit-photos figure { margin: 0; min-width: 0; }
+  .fit-photos figcaption { margin-bottom: 8px; font-size: 14px; font-weight: 750; }
+  .fit-photo-l { object-fit: contain; }
   .fit-note { margin-top: 9px; }
   .fit-model { margin-top: 9px; font-size: 14px; }
   .measure-guide { margin-top: 16px; }
@@ -440,7 +448,7 @@
 [
   {
     "id": "denim", "category": "하의", "brand": "데일리핏 스탠다드", "name": "와이드 데님 팬츠",
-    "materialDescription":"중청 데님에 밝은 스티치가 들어간 팬츠입니다. 허벅지부터 밑단까지 넓게 떨어지는 와이드 핏이에요.", "fitPhoto":"assets/fit/denim.jpg",
+    "materialDescription":"중청 데님에 밝은 스티치가 들어간 팬츠입니다. 허벅지부터 밑단까지 넓게 떨어지는 와이드 핏이에요.", "fitPhoto":"assets/fit/denim.jpg", "fitPhotoL":"assets/fit/denim-l.jpg",
     "anglePhotos": { "side": "assets/angles/denim-side.jpg", "back": "assets/angles/denim-back.jpg" },
     "price": 49900, "discount": 20, "rating": 4.6, "reviews": 128, "shape": "pants", "color": "#4A6A9A",
     "sizes": [{ "size": "S", "stock": "있음" }, { "size": "M", "stock": "있음" }, { "size": "L", "stock": "품절 임박" }],
@@ -456,7 +464,7 @@
   },
   {
     "id": "tee", "category": "상의", "brand": "데일리핏 스탠다드", "name": "베이직 반팔 티셔츠",
-    "materialDescription":"고른 표면의 아이보리 원단과 골지 라운드 넥이 특징입니다. 몸통을 여유 있게 잡은 반팔 티셔츠예요.", "fitPhoto":"assets/fit/tee.jpg",
+    "materialDescription":"고른 표면의 아이보리 원단과 골지 라운드 넥이 특징입니다. 몸통을 여유 있게 잡은 반팔 티셔츠예요.", "fitPhoto":"assets/fit/tee.jpg", "fitPhotoL":"assets/fit/tee-l.jpg",
     "anglePhotos": { "side": "assets/angles/tee-side.jpg", "back": "assets/angles/tee-back.jpg" },
     "fitExampleModel": {"height": 174, "weight": 64, "size": "M"},
     "price": 19900, "discount": 10, "rating": 4.7, "reviews": 312, "shape": "tee", "color": "#F4F1EA",
@@ -468,7 +476,7 @@
   },
   {
     "id": "shirt", "category": "상의", "brand": "데일리핏", "name": "오버핏 린넨 셔츠",
-    "materialDescription":"은은한 결이 보이는 연한 하늘색 린넨 셔츠입니다. 어깨가 여유 있는 반소매에 자연스러운 주름이 보여요.", "fitPhoto":"assets/fit/shirt.jpg",
+    "materialDescription":"은은한 결이 보이는 연한 하늘색 린넨 셔츠입니다. 어깨가 여유 있는 반소매에 자연스러운 주름이 보여요.", "fitPhoto":"assets/fit/shirt.jpg", "fitPhotoL":"assets/fit/shirt-l.jpg",
     "anglePhotos": { "side": "assets/angles/shirt-side.jpg", "back": "assets/angles/shirt-back.jpg" },
     "price": 39900, "discount": 15, "rating": 4.5, "reviews": 64, "shape": "shirt", "color": "#D9E2EC",
     "sizes": [{ "size": "M", "stock": "있음" }, { "size": "L", "stock": "있음" }],
@@ -723,12 +731,25 @@ function FitExample(product) {
   const modelNote = product.model
     ? "위 수치는 기존 상품 정보에 등록된 모델 기준입니다."
     : "키·몸무게·착용 사이즈는 AI 착용 예시를 위한 가상 설정입니다.";
+  const photo = `<img class="fit-photo" src="${product.fitPhoto}" alt="${product.name} AI 착용 예시" width="900" height="1125" loading="lazy" decoding="async">`;
+  const modelInfo = model ? `<p class="fit-model"><strong>${modelLabel}</strong> · ${model.height}cm · ${model.weight}kg · <strong>${model.size} 착용</strong></p>
+    <p class="fit-note">${modelNote}</p>` : "";
+  const showLarge = product.fitPhotoL && product.sizes.some(option => option.size === "L");
   return `<section class="detail-gallery" aria-labelledby="fit-example-title">
     <h2 id="fit-example-title">AI 착용 예시</h2>
-    <img class="fit-photo" src="${product.fitPhoto}" alt="${product.name} AI 착용 예시" width="900" height="1125" loading="lazy" decoding="async">
+    ${showLarge ? `<div class="fit-photos">
+      <figure>
+        <figcaption>${model ? `${model.size} 착용 예시` : "기존 착용 예시"}</figcaption>
+        ${photo}
+        ${modelInfo}
+      </figure>
+      <figure>
+        <figcaption>L 착용 예시</figcaption>
+        <img class="fit-photo fit-photo-l" src="${product.fitPhotoL}" alt="${product.name} L 사이즈 AI 착용 예시" width="900" height="1125" loading="lazy" decoding="async">
+      </figure>
+    </div>` : photo}
     <p class="fit-note">AI로 만든 이미지이며, 핏을 참고하는 용도입니다.</p>
-    ${model ? `<p class="fit-model"><strong>${modelLabel}</strong> · ${model.height}cm · ${model.weight}kg · <strong>${model.size} 착용</strong></p>
-    <p class="fit-note">${modelNote}</p>` : ""}
+    ${showLarge ? "" : modelInfo}
   </section>`;
 }
 
